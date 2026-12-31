@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Math World Ultra — 3D Adventure</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap');
+:root{--glass:rgba(10,24,48,.78);--line:rgba(255,255,255,.18);--blue:#60a5fa;--gold:#ffd166}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071427;font-family:Vazirmatn,Tahoma,sans-serif;color:#fff}
+button{font:inherit;cursor:pointer;border:0}
+#game{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 0%,#386c9d,#0b1a32 75%)}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+#vignette{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(2,9,22,.26),transparent 24%,transparent 68%,rgba(1,9,20,.35))}
+#topbar{position:absolute;top:14px;left:16px;right:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:5;pointer-events:none}
+.brand,.hud,.top-actions{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:10px;background:var(--glass);border:1px solid var(--line);border-radius:17px;padding:8px 15px;box-shadow:0 10px 30px #0003;backdrop-filter:blur(14px)}
+.brand-icon{width:35px;height:35px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(145deg,#72e1ff,#4382ff);font-size:21px;box-shadow:inset 0 1px 2px #fff8}
+.brand strong{font-size:15px;letter-spacing:.8px}.brand small{display:block;font-size:9px;color:#b9d8ff;letter-spacing:1.6px}
+.hud{display:flex;gap:8px;align-items:center}
+.stat{background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:8px 13px;backdrop-filter:blur(14px);box-shadow:0 8px 25px #0002;font-size:13px;font-weight:800;white-space:nowrap}
+.stat b{color:#ffe28a;font-size:15px;margin-right:5px}
+.top-actions{display:flex;gap:8px}
+.glass-btn{background:var(--glass);color:#fff;border:1px solid var(--line);border-radius:13px;padding:9px 14px;font-weight:800;box-shadow:0 7px 22px #0002;backdrop-filter:blur(14px);transition:.18s}
+.glass-btn:hover{transform:translateY(-2px);background:#203e64}
+.glass-btn.gold{background:linear-gradient(135deg,#ffe18c,#f2a93a);border-color:#ffe8a8;color:#402b08}
+.glass-btn.blue{background:linear-gradient(135deg,#66b9ff,#3868e9);border-color:#93d4ff}
+#left-rail{position:absolute;left:17px;top:50%;transform:translateY(-45%);z-index:5;display:flex;flex-direction:column;gap:9px}
+.rail-btn{width:54px;height:54px;border-radius:17px;background:var(--glass);border:1px solid var(--line);color:white;display:grid;place-items:center;font-size:23px;box-shadow:0 10px 24px #0003;backdrop-filter:blur(12px);transition:.18s}
+.rail-btn:hover{transform:scale(1.07);background:#234a72}
+.rail-btn span{display:block;font-size:8px;font-weight:800;margin-top:-5px}
+#bottom-hint{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);z-index:4;background:rgba(8,22,43,.7);border:1px solid #ffffff2a;border-radius:20px;padding:8px 17px;color:#dcecff;font-size:11px;white-space:nowrap;backdrop-filter:blur(10px)}
+#bottom-hint kbd{background:#ffffff20;border:1px solid #ffffff35;border-radius:5px;padding:1px 5px;color:white}
+#touch-controls{display:none}
+#joystick{display:none;position:absolute;left:20px;bottom:20px;width:132px;height:132px;border-radius:50%;z-index:7;
+ background:radial-gradient(circle at 35% 30%,#ffffff35,#102745bb 72%);border:2px solid #ffffff70;
+ box-shadow:0 10px 28px #0005,inset 0 0 18px #ffffff18;touch-action:none;user-select:none}
+#joystick:after{content:"MOVE";position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:9px;font-weight:900;letter-spacing:2px;color:#ffffff9c;pointer-events:none}
+#joystick-knob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;
+ transform:translate(-50%,-50%);background:linear-gradient(145deg,#eaf7ff,#7ebaff 55%,#3977d6);
+ border:2px solid #fff;box-shadow:0 5px 15px #0006,inset 0 2px 5px #fff;pointer-events:none}
+#jump-btn{display:none;position:absolute;right:28px;bottom:34px;width:76px;height:76px;border-radius:50%;z-index:7;
+ background:linear-gradient(145deg,#fff0a8,#ffae36);color:#4c3100;border:3px solid #fff9;
+ box-shadow:0 8px 24px #0005,inset 0 2px 5px #fff;font-size:26px;font-weight:900;touch-action:none}
+#jump-btn small{display:block;font-size:11px;margin-top:-2px}
+#interact{display:none;position:absolute;bottom:122px;right:29px;z-index:7;border-radius:16px;padding:11px 15px;
+ background:linear-gradient(135deg,#ffe18c,#f2a93a);color:#3d2a08;font-weight:900;box-shadow:0 8px 25px #0004;touch-action:manipulation}
+#toast{position:absolute;top:90px;left:50%;transform:translateX(-50%) translateY(-10px);opacity:0;z-index:20;background:#102744eF;border:1px solid #ffffff35;border-radius:14px;padding:10px 17px;font-weight:700;font-size:13px;transition:.2s;pointer-events:none}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#rotate{display:none;position:absolute;inset:0;z-index:30;background:#071427ed;align-items:center;justify-content:center;text-align:center;padding:28px}
+#rotate .box{max-width:300px;background:#102744;border:1px solid #ffffff30;border-radius:24px;padding:26px}
+#rotate .phone{font-size:55px;display:block;transform:rotate(90deg);margin-bottom:15px}
+#overlay{position:absolute;inset:0;z-index:15;background:rgba(2,9,21,.72);display:none;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(9px)}
+#overlay.show{display:flex}
+.modal{width:min(850px,100%);max-height:min(92vh,850px);overflow:auto;background:linear-gradient(145deg,#f9fbff,#eaf2ff);color:#18304e;border:1px solid white;border-radius:25px;padding:22px;box-shadow:0 30px 90px #0008}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:13px;border-bottom:1px solid #d9e5f5}
+.modal h2{margin:0;font-size:23px;color:#173b6b}
+.modal p{line-height:1.8}
+.close{background:#dfe9f6;color:#203b5d;border-radius:11px;width:38px;height:38px;font-size:24px;font-weight:900}
+.world-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:18px}
+.world-card{padding:18px;border-radius:18px;color:white;min-height:155px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 0 1px 0 #ffffff70,0 8px 20px #17365a20}
+.world-card h3{margin:6px 0}.world-card p{font-size:12px;margin:0;opacity:.9}
+.world-card button{align-self:flex-start;background:#ffffffeb;color:#183b67;border-radius:10px;padding:8px 14px;font-weight:900}
+.quiz-option{width:100%;text-align:right;background:#fff;border:1px solid #d4e2f5;border-radius:13px;padding:13px 15px;margin:6px 0;color:#18304e;font-weight:800;transition:.15s}
+.quiz-option:hover{background:#e9f2ff;border-color:#7bb5ff}
+.quiz-option.correct{background:#d9f9e8;border-color:#62c893}.quiz-option.wrong{background:#ffe4e4;border-color:#ef9999}
+.progress{height:9px;border-radius:20px;background:#d9e5f4;overflow:hidden;margin:12px 0}.progress>i{display:block;height:100%;background:linear-gradient(90deg,#58c6ff,#4381ed);border-radius:20px}
+.sudoku-layout{display:grid;grid-template-columns:minmax(270px,1.1fr) minmax(220px,.9fr);gap:20px;margin-top:16px;align-items:start}
+.board-wrap{padding:8px;background:#173858;border-radius:14px;box-shadow:0 10px 25px #183c6025}
+.board{display:grid;grid-template-columns:repeat(9,1fr);aspect-ratio:1;gap:1px;background:#28496d;border:2px solid #28496d}
+.cell{min-width:0;min-height:0;padding:0;background:#fff;color:#1b497d;font-weight:900;font-size:clamp(14px,2.2vw,22px);display:grid;place-items:center}
+.cell.given{background:#e7effa;color:#203b5d}.cell.selected{background:#ffe39a!important;outline:2px solid #edac35;z-index:1}.cell.peer{background:#edf6ff}.cell.error{background:#ffd9d9}
+.cell:nth-child(3n){border-left:2px solid #28496d}.cell:nth-child(n+19):nth-child(-n+27),.cell:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid #28496d}
+.num-pad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.num-pad button{padding:9px 0;border-radius:9px;background:#e1edfc;color:#214e82;font-size:17px;font-weight:900;border:1px solid #c7d9f0}
+.panel-note{background:#fff;border:1px solid #d8e6f7;border-radius:15px;padding:14px;margin-bottom:10px;line-height:1.8;font-size:13px}
+.panel-note b{color:#215b9c}
+.action-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.primary{background:linear-gradient(135deg,#4c9ff2,#3868d9);color:#fff;border-radius:11px;padding:10px 16px;font-weight:900;box-shadow:0 4px 0 #2851a4}
+.secondary{background:#e4edf9;color:#29496e;border-radius:11px;padding:10px 15px;font-weight:900}
+.message{min-height:26px;color:#225b9a;font-weight:800;font-size:13px;margin-top:8px}
+.tutorial{line-height:1.9}
+.tutorial-step{background:#fff;border:1px solid #dbe7f5;border-right:5px solid #4b94e8;border-radius:13px;padding:12px 15px;margin:10px 0}
+.tutorial-step b{color:#245e9e}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-top:18px}
+.shop-item{background:#fff;border:1px solid #dce7f5;border-radius:17px;padding:15px;text-align:center;box-shadow:0 5px 15px #183c6010}
+.shop-item .avatar{font-size:42px}.shop-item strong{display:block;margin:5px}.shop-item small{color:#66809e}
+.shop-item button{background:#347fdf;color:white;border-radius:10px;padding:8px 15px;font-weight:900;margin-top:9px}.shop-item button:disabled{background:#a8b6c8}
+@media(max-width:700px){
+ #topbar{top:7px;left:7px;right:7px;gap:5px}.brand{padding:6px 8px;gap:5px}.brand-icon{width:29px;height:29px}.brand strong{font-size:11px}.brand small{font-size:7px}
+ .stat{font-size:10px;padding:6px 8px}.stat b{font-size:12px}.top-actions{gap:4px}.glass-btn{padding:7px 9px;font-size:10px}
+ #left-rail{left:7px;gap:6px}.rail-btn{width:42px;height:42px;border-radius:13px;font-size:18px}.rail-btn span{font-size:7px}
+ #bottom-hint{display:none}
+ #joystick{display:block;width:116px;height:116px;left:12px;bottom:12px}
+ #joystick-knob{width:50px;height:50px}
+ #jump-btn{display:block;width:66px;height:66px;right:17px;bottom:20px;font-size:22px}
+ #interact{display:block;bottom:99px;right:18px;left:auto;padding:9px 12px;font-size:11px}
+ .modal{padding:14px;border-radius:18px}.modal h2{font-size:18px}.sudoku-layout{grid-template-columns:1fr}.board{max-width:390px;margin:auto}
+}
+
+@media (pointer:coarse){
+ #bottom-hint{display:none}
+ #joystick{display:block}
+ #jump-btn{display:block}
+ #interact{display:block;left:auto;right:18px;bottom:112px}
+}
+@media (pointer:coarse) and (orientation:landscape){
+ #joystick{width:116px;height:116px;left:14px;bottom:12px}
+ #joystick-knob{width:50px;height:50px}
+ #jump-btn{width:66px;height:66px;right:20px;bottom:20px}
+ #interact{right:20px;bottom:100px}
+}
+
+@media(orientation:portrait) and (max-width:800px){#rotate{display:flex}}
+
+/* ULTRA EDITION: cinematic HUD and exam experience */
+.brand{box-shadow:0 12px 34px #0005,0 0 22px #60b9ff22}
+.brand-icon{background:linear-gradient(145deg,#9cf5ff,#4779ff 62%,#794bff);box-shadow:0 0 20px #53baff77,inset 0 1px 5px #fff}
+.stat{box-shadow:0 8px 25px #0003,inset 0 1px 0 #ffffff16}
+#bottom-hint{box-shadow:0 8px 30px #0004}
+.modal{box-shadow:0 35px 100px #0009,0 0 0 1px #ffffff80;}
+.exam-hero{background:linear-gradient(125deg,#142f59,#2865a1 55%,#663da0);color:white;border-radius:19px;padding:17px 19px;margin:15px 0;box-shadow:0 12px 25px #143e7028;position:relative;overflow:hidden}
+.exam-hero:after{content:'✦';position:absolute;left:20px;top:-15px;font-size:90px;color:#ffffff20}
+.exam-hero h3{margin:0 0 6px;font-size:19px;color:white}.exam-hero p{margin:0;font-size:12px;line-height:1.9;color:#e5f2ff}
+.level-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:13px}
+.level-card{border:1px solid #d8e5f5;border-radius:16px;background:#fff;padding:14px 10px;text-align:center;box-shadow:0 5px 15px #16385b10;cursor:pointer;color:#183b64;transition:.18s}
+.level-card:hover{transform:translateY(-3px);border-color:#69a8ee;box-shadow:0 10px 22px #397cc42b}
+.level-card b{display:block;font-size:15px;margin:5px 0}.level-card small{display:block;font-size:11px;color:#7187a1;line-height:1.6}
+.level-card .level-icon{font-size:27px}
+.exam-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0;color:#54708f;font-size:12px;font-weight:900}
+.exam-chip{border-radius:999px;background:#e8f2ff;padding:7px 11px;color:#24558b}
+.exam-question{font-size:clamp(17px,2.2vw,23px);line-height:1.8;margin:18px 0 14px;padding:16px;border-radius:16px;background:linear-gradient(135deg,#f1f7ff,#fff);border:1px solid #dce9f8;color:#183b62}
+.quiz-option{min-height:48px;box-shadow:0 3px 9px #234c7410}
+.quiz-option:disabled{cursor:default;opacity:1}
+.quiz-option.correct{background:#d8f8e8;border-color:#56c58d;color:#145d3c}
+.quiz-option.wrong{background:#ffe4e4;border-color:#ec9696;color:#922e38}
+.explain-box{background:#eef6ff;border:1px solid #d4e6fa;border-radius:13px;padding:12px 14px;color:#315879;font-size:12px;line-height:1.8;margin-top:10px}
+.exam-result{background:linear-gradient(145deg,#f7fbff,#e9f2ff);border:1px solid #d7e7f8;border-radius:20px;padding:20px;text-align:center;margin-top:14px}
+.result-medal{font-size:62px;filter:drop-shadow(0 7px 8px #b9802d44)}
+@media(max-width:600px){.level-grid{gap:6px}.level-card{padding:11px 5px}.level-card b{font-size:13px}.level-card small{font-size:10px}.exam-hero{padding:13px}.exam-question{padding:12px}.quiz-option{padding:10px 12px}}
+
+</style>
+</head>
+<body>
+<div id="game">
+ <canvas id="scene"></canvas><div id="vignette"></div>
+ <header id="topbar">
+  <div class="brand"><div class="brand-icon">🧩</div><div><strong>MATH WORLD ULTRA</strong><small>EXPLORE • PLAY • MASTER</small></div></div>
+  <div class="hud"><div class="stat">🪙 سکه <b id="coins">0</b></div><div class="stat">⭐ امتیاز <b id="score">0</b></div></div>
+  <div class="top-actions"><button class="glass-btn gold" onclick="openShop()">🛍 فروشگاه</button><button class="glass-btn blue" onclick="openHelp()">🧠 آموزش</button></div>
+ </header>
+ <aside id="left-rail">
+  <button class="rail-btn" onclick="startSudoku()">🔢<span>سودوکو</span></button>
+  <button class="rail-btn" onclick="openShop()">👕<span>لباس‌ها</span></button>
+  <button class="rail-btn" onclick="openHelp()">📘<span>آی‌اف‌کی</span></button>
+ </aside>
+ <div id="bottom-hint">حرکت با جوی‌استیک &nbsp; • &nbsp; پرش با دکمه ⬆ &nbsp; • &nbsp; ورود: <kbd>E</kbd></div>
+ <div id="joystick" aria-label="جوی‌استیک حرکت"><div id="joystick-knob"></div></div>
+ <button id="jump-btn" onclick="jump()" aria-label="پرش">⬆<small>پرش</small></button>
+ <button id="interact" onclick="interact()">E &nbsp; ورود به دنیا</button>
+ <div id="toast"></div>
+ <div id="overlay"><section class="modal" id="modal"></section></div>
+ <div id="rotate"><div class="box"><span class="phone">📱</span><h2>گوشی را افقی کن</h2><p>برای دیدن دنیای سه‌بعدی، گوشی را بچرخان تا بازی در حالت افقی نمایش داده شود.</p></div></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+let coins=Number(localStorage.getItem('mw3_coins')||0),score=Number(localStorage.getItem('mw3_score')||0);
+let owned=JSON.parse(localStorage.getItem('mw3_owned')||'[0]'),equipped=Number(localStorage.getItem('mw3_equipped')||0);
+function save(){localStorage.setItem('mw3_coins',coins);localStorage.setItem('mw3_score',score);$('coins').textContent=coins;$('score').textContent=score}
+save();
+let toastTimer;function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2100)}
+function modal(s){$('modal').innerHTML=s;$('overlay').classList.add('show')}
+function closeModal(){if(examClock){clearInterval(examClock);examClock=null;}$('overlay').classList.remove('show')}
+window.closeModal=closeModal;
+$('overlay').addEventListener('click',e=>{if(e.target===$('overlay'))closeModal()});
+window.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+if(!window.THREE){$('toast').textContent='برای اجرای گرافیک سه‌بعدی، اینترنت و بارگذاری Three.js لازم است.';$('toast').classList.add('show');return;}
+const THREE=window.THREE;
+const renderer=new THREE.WebGLRenderer({canvas:$('scene'),antialias:true,alpha:false});
+renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<900?1.5:2));renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x8dcdf4);scene.fog=new THREE.Fog(0x9bcff0,55,125);
+const camera=new THREE.PerspectiveCamera(52,innerWidth/innerHeight,.1,240);
+scene.add(new THREE.HemisphereLight(0xe6f8ff,0x47644a,1.8));
+const sun=new THREE.DirectionalLight(0xfff3dc,2.55);sun.position.set(-24,38,22);sun.castShadow=true;sun.shadow.mapSize.set(innerWidth<900?1024:2048,innerWidth<900?1024:2048);sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=42;sun.shadow.camera.bottom=-42;sun.shadow.bias=-.00025;sun.shadow.normalBias=.025;scene.add(sun);
+const fill=new THREE.DirectionalLight(0x8abaff,.62);fill.position.set(20,16,-22);scene.add(fill);
+const rimLight=new THREE.DirectionalLight(0x9cf7ff,.55);rimLight.position.set(0,12,28);scene.add(rimLight);
+// A soft procedural sky dome gives the island a proper horizon and cinematic depth.
+const sky=new THREE.Mesh(new THREE.SphereGeometry(155,32,20),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{top:{value:new THREE.Color(0x347bc4)},horizon:{value:new THREE.Color(0xd7f2ff)}},vertexShader:'varying vec3 vWorld; void main(){vec4 w=modelMatrix*vec4(position,1.0);vWorld=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:'uniform vec3 top;uniform vec3 horizon;varying vec3 vWorld;void main(){float h=normalize(vWorld-cameraPosition).y;float k=smoothstep(-0.15,0.7,h);vec3 c=mix(horizon,top,k);gl_FragColor=vec4(c,1.0);}' }));scene.add(sky);
+const sunBall=new THREE.Mesh(new THREE.SphereGeometry(3.1,24,16),new THREE.MeshBasicMaterial({color:0xfff0bb}));sunBall.position.set(-48,48,-78);worldSunPlaceholder();
+function worldSunPlaceholder(){scene.add(sunBall);const halo=new THREE.Mesh(new THREE.SphereGeometry(4.5,20,14),new THREE.MeshBasicMaterial({color:0xffe5ad,transparent:true,opacity:.15,side:THREE.BackSide}));halo.position.copy(sunBall.position);scene.add(halo);}
+const world=new THREE.Group();scene.add(world);
+const mat=(color,rough=.8,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
+const grass=mat(0x65b96c),grassLight=mat(0x8bd47d),soil=mat(0x80583f),soil2=mat(0x684831),pathMat=mat(0xd7b77c),stone=mat(0x9da8a8),wood=mat(0x895b3a),leaf1=mat(0x267c55),leaf2=mat(0x3b9b61),leaf3=mat(0x67b85f);
+function box(parent,w,h,d,material,x,y,z){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function sphere(parent,r,material,x,y,z,detail=12){let m=new THREE.Mesh(new THREE.IcosahedronGeometry(r,detail===12?1:0),material);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
+function cylinder(parent,rt,rb,h,material,x,y,z,seg=12){let m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function addTextSprite(text){let c=document.createElement('canvas');c.width=512;c.height=128;let g=c.getContext('2d');g.fillStyle='rgba(7,22,43,.78)';roundRect(g,8,8,496,112,28);g.fill();g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=5;roundRect(g,8,8,496,112,28);g.stroke();g.font='bold 52px Vazirmatn, Arial';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.fillText(text,256,65);let tex=new THREE.CanvasTexture(c);let s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));s.scale.set(5.4,1.35,1);return s}
+function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+const windTrees=[];
+function makeTree(x,z,scale=1){let g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);world.add(g);cylinder(g,.18,.29,2.2,wood,0,1.05,0,10);cylinder(g,.1,.16,1.35,wood,-.34,1.55,0,8).rotation.z=-.48;cylinder(g,.1,.16,1.35,wood,.34,1.65,0,8).rotation.z=.48;sphere(g,1.18,leaf1,0,2.45,0,9);sphere(g,.86,leaf2,-.55,2.72,.13,8);sphere(g,.83,leaf3,.53,2.76,-.16,8);sphere(g,.72,leaf2,.05,3.15,-.12,8);sphere(g,.58,leaf3,-.65,2.25,-.24,8);g.userData.wind=Math.random()*6.28;windTrees.push(g);return g}
+function makeRock(x,z,s=1){let m=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),stone);m.position.set(x,s*.48,z);m.rotation.set(.2,.7,.15);m.castShadow=true;m.receiveShadow=true;world.add(m)}
+// Floating island base and layered earth
+let island=new THREE.Group();world.add(island);
+cylinder(island,21,20.5,2.7,soil,0,-1.35,0,64);
+cylinder(island,20.2,18.8,.45,soil2,0,-2.8,0,64);
+cylinder(island,20.5,20.5,.28,grass,0,.02,0,64);
+// soft grassy surface and decorative path
+let surface=new THREE.Mesh(new THREE.CircleGeometry(20.48,64),grass);surface.rotation.x=-Math.PI/2;surface.position.y=.18;surface.receiveShadow=true;world.add(surface);
+box(world,6.2,.16,22,pathMat,0,.29,1.5);
+for(let z=-8;z<12;z+=2.1){let peb=new THREE.Mesh(new THREE.BoxGeometry(2.1,.035,.11),mat(0xf0d9a2));peb.position.set(0,.39,z);peb.receiveShadow=true;world.add(peb)}
+// flower dots and low-poly grass clusters
+for(let i=0;i<100;i++){let a=Math.random()*Math.PI*2,r=8+Math.random()*10,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x)<4&&z>-10&&z<11)continue;let flower=sphere(world,.11,[mat(0xffe08a),mat(0xff92ad),mat(0xffffff)][i%3],x,.42,z,4);flower.scale.set(1,.55,1)}
+// Decorative trees, rocks, bushes
+[[-15,-9,1.1],[-17,1,.9],[15,-10,1.15],[17,2,.95],[-13,10,.8],[13,10,.9],[-8,-15,.8],[8,-16,.8]].forEach(p=>makeTree(...p));
+for(let i=0;i<20;i++){let a=Math.random()*Math.PI*2,r=12+Math.random()*7;let x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x)<5&&z>-10&&z<10)continue;makeRock(x,z,.25+Math.random()*.48)}
+// Little houses/buildings at edge
+function house(x,z,color){let g=new THREE.Group();g.position.set(x,0,z);world.add(g);box(g,3.2,2.3,2.7,mat(0xf0d7a6),0,1.2,0);let roof=new THREE.Mesh(new THREE.ConeGeometry(2.5,1.6,4),mat(color));roof.position.set(0,3.1,0);roof.rotation.y=Math.PI/4;roof.castShadow=true;g.add(roof);box(g,.72,1.3,0.1,mat(0x71472e),0,.67,1.38);box(g,.6,.65,.09,mat(0x81c9ed),-1,1.55,1.4);box(g,.6,.65,.09,mat(0x81c9ed),1,1.55,1.4)}
+house(-14,-1,0x7d5ad5);house(14,0,0x3b87d9);
+// Floating clouds in sky
+const cloudMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1});
+const cloudGroups=[],waterWaves=[];
+for(let i=0;i<12;i++){let g=new THREE.Group();g.position.set((Math.random()-.5)*65,10+Math.random()*8,-23-Math.random()*35);for(let j=0;j<5;j++){let p=sphere(g,1.1+Math.random()*.6,cloudMat,(j-2)*.85,Math.random()*.35,0,4);p.scale.y=.55}world.add(g);cloudGroups.push(g)}
+// Deep blue atmosphere below the floating island and layered luminous rings.
+const ocean=new THREE.Mesh(new THREE.PlaneGeometry(230,230),new THREE.MeshStandardMaterial({color:0x286f9f,roughness:.32,metalness:.12,transparent:true,opacity:.9}));ocean.rotation.x=-Math.PI/2;ocean.position.y=-8.2;ocean.receiveShadow=true;world.add(ocean);
+for(let i=0;i<3;i++){let wave=new THREE.Mesh(new THREE.TorusGeometry(24+i*2,.12,8,100),new THREE.MeshBasicMaterial({color:[0x62d7ff,0x4aa8ed,0x8be9ff][i],transparent:true,opacity:.32-i*.06}));wave.rotation.x=Math.PI/2;wave.position.y=-5.8-i*.45;world.add(wave);wave.userData.wave=i;waterWaves.push(wave)}
+// Small distant floating islets make the horizon feel much larger.
+function floatingIslet(x,y,z,r,leafColor){let g=new THREE.Group();g.position.set(x,y,z);world.add(g);cylinder(g,r,r*.72,r*.48,soil,0,0,0,28);let top=new THREE.Mesh(new THREE.CircleGeometry(r*.98,28),mat(leafColor));top.rotation.x=-Math.PI/2;top.position.y=r*.25;g.add(top);for(let j=0;j<3;j++){let crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.6+Math.random()*.45),mat([0x6edfff,0x9e8bff,0x70f0c7][j],.28,.35));crystal.position.set((Math.random()-.5)*r,.9+Math.random(),(Math.random()-.5)*r);crystal.rotation.set(.3,j,.2);g.add(crystal)}return g}
+floatingIslet(-32,-1,-15,5,0x579e69);floatingIslet(34,-2,-24,6,0x5ea56e);floatingIslet(-28,-3,25,4,0x6aa965);
+// Decorative grass tufts, placed efficiently in one draw call.
+const tuftGeo=new THREE.ConeGeometry(.075,.42,4);const tuftMat=mat(0x3d914f);const tufts=new THREE.InstancedMesh(tuftGeo,tuftMat,240);const dummy=new THREE.Object3D();for(let i=0;i<240;i++){let a=Math.random()*Math.PI*2,r=7+Math.random()*12;let x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x)<4&&z>-10&&z<10){i--;continue}dummy.position.set(x,.52,z);dummy.rotation.y=Math.random()*Math.PI;let sc=.65+Math.random()*.9;dummy.scale.set(sc,sc,sc);dummy.updateMatrix();tufts.setMatrixAt(i,dummy.matrix)}tufts.receiveShadow=true;world.add(tufts);
+// A circular welcome plaza, glowing inlaid path lines and small lanterns.
+const plaza=new THREE.Mesh(new THREE.RingGeometry(3.25,3.55,64),new THREE.MeshStandardMaterial({color:0xffd77b,emissive:0x9b5818,emissiveIntensity:.28,metalness:.45,roughness:.35,side:THREE.DoubleSide}));plaza.rotation.x=-Math.PI/2;plaza.position.set(0,.42,2);world.add(plaza);
+function lantern(x,z){let g=new THREE.Group();g.position.set(x,0,z);world.add(g);cylinder(g,.1,.13,2.5,mat(0x344c69,.35,.6),0,1.25,0,10);box(g,.52,.12,.52,mat(0x415d7d,.3,.5),0,2.48,0);let lamp=new THREE.Mesh(new THREE.SphereGeometry(.23,12,10),new THREE.MeshBasicMaterial({color:0xffe69a}));lamp.position.y=2.78;g.add(lamp);let light=new THREE.PointLight(0xffd78a,.65,7);light.position.y=2.8;g.add(light)}
+[[-5,-1],[5,-1],[-5,7],[5,7],[-13,-4],[13,-4]].forEach(p=>lantern(...p));
+// portal gates
+const portals=[];
+function createPortal(x,z,label,color,kind,icon){
+ const g=new THREE.Group();g.position.set(x,.35,z);world.add(g);
+ let glow=new THREE.PointLight(color,2.3,10);glow.position.set(0,2.6,0);g.add(glow);
+ let base=cylinder(g,1.65,1.8,.25,mat(0x38516b),0,.13,0,32);base.position.y=.13;
+ let ringMat=new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1.4,metalness:.45,roughness:.25});
+ let ring=new THREE.Mesh(new THREE.TorusGeometry(1.45,.17,12,48),ringMat);ring.position.set(0,2.25,0);g.add(ring);
+ let core=new THREE.Mesh(new THREE.CircleGeometry(1.3,48),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.28,side:THREE.DoubleSide}));core.position.set(0,2.25,-.08);g.add(core);
+ let pillarMat=mat(0x344b69,.35,.45);cylinder(g,.22,.25,3.1,pillarMat,-1.48,1.65,0,12);cylinder(g,.22,.25,3.1,pillarMat,1.48,1.65,0,12);
+ let orb=sphere(g,.3,ringMat,0,4.1,0,8);
+ const motes=[];for(let i=0;i<16;i++){let mote=sphere(g,.055,ringMat,Math.cos(i/16*Math.PI*2)*1.92,2.25+Math.sin(i/16*Math.PI*2)*1.92,.08,4);mote.userData.phase=i/16*Math.PI*2;motes.push(mote)}
+ let labelSprite=addTextSprite(icon+'  '+label);labelSprite.position.set(0,4.85,0);g.add(labelSprite);
+ for(let i=0;i<12;i++){let p=sphere(g,.07,ringMat,Math.cos(i/12*Math.PI*2)*1.8,2.2+Math.sin(i/12*Math.PI*2)*1.8,.1,4);p.userData.phase=i}
+ portals.push({g,x,z,label,kind,ring,core,glow,motes});
+}
+createPortal(-10,-6,'آزمون کسرها',0xff9b55,'fractions','🍕');
+createPortal(0,-12,'آزمون درصدها',0x48d6cf,'percent','💯');
+createPortal(10,-6,'سودوکو',0xffd05b,'sudoku','🔢');
+// Small sign at spawn
+let sign=box(world,2.7,1.5,.18,mat(0x23476d),0,2.0,11);let signText=addTextSprite('به دنیای ریاضی خوش آمدی');signText.position.set(0,3.4,10.85);signText.scale.set(6.6,1.4,1);
+// Roblox-like blocky avatar
+const player=new THREE.Group();world.add(player);
+const skin=mat(0xf2bd8d),shirt=mat(0x397be5),pants=mat(0x253e68),dark=mat(0x392b2b),white=mat(0xffffff),black=mat(0x17243a);
+let torso=box(player,1.05,1.05,.58,shirt,0,1.65,0);let head=box(player,.83,.83,.72,skin,0,2.63,0);
+let hair=box(player,.9,.22,.78,dark,0,3.12,-.02);
+// Backpack, collar, belt and a small cap make the avatar feel like a real game character.
+box(player,.62,.72,.28,mat(0x253e68,.65),0,1.63,-.42);box(player,.72,.16,.64,mat(0x75c8ff),0,2.15,0);box(player,1.08,.14,.61,mat(0x1a3557),0,1.14,0);
+let cap=box(player,.9,.16,.82,mat(0x253d83),0,3.2,0);box(player,.92,.09,.42,mat(0x477ce0),0,3.13,.32);
+
+box(player,.28,.12,.1,dark,-.3,2.95,.34);box(player,.28,.12,.1,dark,.3,2.95,.34);
+for(let x of [-.19,.19]){sphere(player,.065,white,x,2.68,.37,4);sphere(player,.033,black,x,2.67,.425,4)}
+box(player,.16,.045,.035,mat(0x8c483c),0,2.42,.38);
+let arms=[],legs=[];
+for(let x of [-.68,.68]){let a=box(player,.34,.95,.38,skin,x,1.65,0);a.geometry.translate(0,-.28,0);a.position.y=1.92;arms.push(a)}
+for(let x of [-.28,.28]){let l=box(player,.42,.86,.48,pants,x,.55,0);legs.push(l);box(player,.47,.22,.72,mat(0x17283f),x,.13,.12)}
+box(player,.18,.1,.05,mat(0x7f4038),0,2.39,.39);
+player.position.set(0,0,8);player.rotation.y=Math.PI;
+let playerSpeed=8.4,keys={},moveVec=new THREE.Vector3(),walkTime=0,nearPortal=null;
+let jumpVelocity=0,grounded=true;
+function jump(){if(grounded && !$('overlay').classList.contains('show')){jumpVelocity=8.7;grounded=false;}}
+window.jump=jump;
+function updateAvatar(delta,time){
+ let vx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
+ let vz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
+ if(window.touchDirection){vx+=window.touchDirection.x;vz+=window.touchDirection.z}
+ let len=Math.hypot(vx,vz);if(len>1){vx/=len;vz/=len}
+ if(len>.02){player.position.x+=vx*playerSpeed*delta;player.position.z+=vz*playerSpeed*delta;player.position.x=THREE.MathUtils.clamp(player.position.x,-18,18);player.position.z=THREE.MathUtils.clamp(player.position.z,-17,16);player.rotation.y=Math.atan2(vx,vz);walkTime+=delta*11;legs[0].rotation.x=Math.sin(walkTime)*.55;legs[1].rotation.x=-Math.sin(walkTime)*.55;arms[0].rotation.x=-Math.sin(walkTime)*.42;arms[1].rotation.x=Math.sin(walkTime)*.42}
+ else{legs.forEach(l=>l.rotation.x*=.8);arms.forEach(a=>a.rotation.x*=.8)}
+ // Gravity and jump: the avatar rises, then lands smoothly on the island.
+ if(!grounded){jumpVelocity-=21*delta;player.position.y+=jumpVelocity*delta;if(player.position.y<=0){player.position.y=0;jumpVelocity=0;grounded=true;}}
+ else{player.position.y=0;}
+ camera.position.lerp(new THREE.Vector3(player.position.x,player.position.y+9.5,player.position.z+17),1-Math.pow(.001,delta));camera.lookAt(player.position.x,1.2,player.position.z-2.2);
+ nearPortal=null;let best=999;for(const p of portals){let d=Math.hypot(player.position.x-p.x,player.position.z-p.z);if(d<best){best=d;nearPortal=p}}
+ $('interact').style.opacity=best<4.0?'1':'.65';$('interact').textContent=best<4.0?'E  ورود به '+nearPortal.label:'E  نزدیک دروازه شو';
+}
+function interact(){if(nearPortal&&Math.hypot(player.position.x-nearPortal.x,player.position.z-nearPortal.z)<4.2){if(nearPortal.kind==='sudoku')startSudoku();else startQuiz(nearPortal.kind)}else toast('به یکی از دروازه‌های نورانی نزدیک شو.')}
+window.interact=interact;
+window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==='KeyE')interact();if(e.code==='Space')jump()});
+window.addEventListener('keyup',e=>keys[e.code]=false);
+window.addEventListener('blur',()=>keys={});
+window.touchDirection=null;
+const joystick=$('joystick'),joystickKnob=$('joystick-knob');
+let joystickPointer=null;
+function resetJoystick(){joystickPointer=null;window.touchDirection=null;joystickKnob.style.transform='translate(-50%,-50%)';}
+function moveJoystick(e){
+ const rect=joystick.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+ let dx=e.clientX-cx,dy=e.clientY-cy;const max=rect.width*.34,len=Math.hypot(dx,dy);
+ if(len>max){dx=dx/len*max;dy=dy/len*max;}
+ joystickKnob.style.transform=`translate(-50%,-50%) translate(${dx}px,${dy}px)`;
+ window.touchDirection={x:dx/max,z:dy/max};
+}
+joystick.addEventListener('pointerdown',e=>{e.preventDefault();joystickPointer=e.pointerId;joystick.setPointerCapture(e.pointerId);moveJoystick(e)});
+joystick.addEventListener('pointermove',e=>{if(e.pointerId===joystickPointer){e.preventDefault();moveJoystick(e)}});
+joystick.addEventListener('pointerup',e=>{if(e.pointerId===joystickPointer)resetJoystick()});
+joystick.addEventListener('pointercancel',resetJoystick);
+window.addEventListener('pointerup',e=>{if(e.pointerId===joystickPointer)resetJoystick()});
+function animate(time){requestAnimationFrame(animate);let delta=Math.min(clock.getDelta(),.05);for(const p of portals){p.ring.rotation.z=Math.sin(time*.00065)*.08;p.core.material.opacity=.22+Math.sin(time*.002)*.09;p.glow.intensity=1.8+Math.sin(time*.003)*.5;p.motes.forEach(m=>{let a=m.userData.phase+time*.00055;m.position.set(Math.cos(a)*1.92,2.25+Math.sin(a)*1.92,.08+Math.sin(a*2)*.18);m.scale.setScalar(.75+(.5+.5*Math.sin(a*3))*.75)})}cloudGroups.forEach((c,i)=>{c.position.x+=delta*(i%2?0.25:-0.18);if(c.position.x>42)c.position.x=-42;if(c.position.x<-42)c.position.x=42});windTrees.forEach(t=>{t.rotation.z=Math.sin(time*.0007+t.userData.wind)*.025});waterWaves.forEach(w=>{w.rotation.z=time*.000035*(w.userData.wave+1);w.material.opacity=.22+Math.sin(time*.001+w.userData.wave)*.04});updateAvatar(delta,time);renderer.render(scene,camera)}
+const clock=new THREE.Clock();requestAnimationFrame(animate);
+function resize(){renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<900?1.5:2));camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();sun.shadow.mapSize.set(innerWidth<900?1024:2048,innerWidth<900?1024:2048);sun.shadow.map?.dispose();sun.shadow.map=null}
+window.addEventListener('resize',resize);
+
+// Procedural exam engine: every new attempt builds a fresh set of questions.
+// The game deliberately focuses on fractions and percentages; there is no algebra section.
+const faNum=n=>Number(n).toLocaleString('fa-IR');
+const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[rand(0,a.length-1)];
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+function frac(n,d){if(d<0){n=-n;d=-d}let g=gcd(n,d)||1;return {n:n/g,d:d/g}}
+function fracText(f){f=frac(f.n,f.d);return f.d===1?faNum(f.n):`${faNum(f.n)}/${faNum(f.d)}`}
+function makeQuestion(text,correct,wrong,explain){
+ const answer=String(correct),opts=[];for(const w of wrong){let v=String(w);if(v!==answer&&!opts.includes(v))opts.push(v)}
+ let guard=0;while(opts.length<3&&guard++<30){let v=String(rand(2,40));if(v!==answer&&!opts.includes(v))opts.push(v)}
+ opts.splice(3);opts.push(answer);for(let i=opts.length-1;i>0;i--){let j=rand(0,i);[opts[i],opts[j]]=[opts[j],opts[i]]}
+ return {text,options:opts,answer:opts.indexOf(answer),explain};
+}
+function makeFractionQuestion(level){
+ const max=level==='easy'?9:level==='medium'?13:18;
+ const kind=pick(['add','subtract','equivalent','simplify','of','compare','multiply']);
+ if(kind==='add'||kind==='subtract'){
+  let d1=rand(2,max),d2=rand(2,max),n1=rand(1,d1-1),n2=rand(1,d2-1);
+  if(kind==='subtract'&&n1/d1<n2/d2){[n1,n2]=[n2,n1];[d1,d2]=[d2,d1]}
+  const sign=kind==='add'?'+':'−',raw=kind==='add'?n1*d2+n2*d1:n1*d2-n2*d1,correct=frac(raw,d1*d2);
+  const wrong=[frac(n1+n2,d1+d2),frac(Math.abs(n1*d2-n2*d1),d1*d2),frac(n1*n2,d1*d2),frac(raw,d1+d2)].map(fracText);
+  return makeQuestion(`حاصل ${faNum(n1)}/${faNum(d1)} ${sign} ${faNum(n2)}/${faNum(d2)} چیست؟`,fracText(correct),wrong,`برای ${kind==='add'?'جمع':'تفریق'}، مخرج مشترک می‌گیریم. صورت‌ها را با همان مخرج مشترک ${kind==='add'?'جمع':'از هم کم'} می‌کنیم و در پایان کسر را ساده می‌کنیم.`);
+ }
+ if(kind==='equivalent'){
+  let d=rand(2,max),n=rand(1,d-1),k=rand(2,5),correct=fracText({n:n*k,d:d*k});
+  return makeQuestion(`کدام کسر با ${faNum(n)}/${faNum(d)} برابر است؟`,correct,[fracText({n:n*k+1,d:d*k}),fracText({n:n*k,d:d*k+1}),fracText({n:n+1,d:d+1}),fracText({n:n*k-1,d:d*k})],`برای ساختن کسر مساوی، صورت و مخرج را در یک عدد یکسان (${faNum(k)}) ضرب می‌کنیم.`);
+ }
+ if(kind==='simplify'){
+  let d=rand(2,Math.max(4,Math.floor(max/2))),n=rand(1,d-1),k=rand(2,5);let raw=frac(n*k,d*k),correct=fracText(frac(n,d));
+  return makeQuestion(`کسر ${fracText(raw)} را تا جای ممکن ساده کن.`,correct,[fracText({n:n+1,d:d}),fracText({n:n,d:d+1}),fracText({n:n*k,d:d*k+1}),fracText({n:n*k+1,d:d*k})],`صورت و مخرج را بر بزرگ‌ترین مقسوم‌علیه مشترکشان (${faNum(k)}) تقسیم می‌کنیم تا به ${correct} برسیم.`);
+ }
+ if(kind==='of'){
+  let d=rand(2,level==='hard'?12:8),n=rand(1,d-1),base=d*rand(3,level==='hard'?18:12),correct=n*(base/d);
+  return makeQuestion(`${faNum(n)}/${faNum(d)} از عدد ${faNum(base)} چند می‌شود؟`,faNum(correct),[faNum(base/d),faNum(correct+n),faNum(base-correct),faNum(correct+d)],`عدد ${faNum(base)} را بر مخرج ${faNum(d)} تقسیم می‌کنیم و حاصل را در صورت ${faNum(n)} ضرب می‌کنیم.`);
+ }
+ if(kind==='compare'){
+  let a=rand(1,max-1),b=rand(a+1,max),c=rand(1,max-1),d=rand(c+1,max);while(a*d===c*b){c=rand(1,max-1);d=rand(c+1,max)}
+  let first=a/b>c/d?{n:a,d:b}:{n:c,d:d},other=a/b>c/d?{n:c,d:d}:{n:a,d:b};
+  return makeQuestion(`کدام کسر بزرگ‌تر است: ${faNum(a)}/${faNum(b)} یا ${faNum(c)}/${faNum(d)}؟`,fracText(first),[fracText(other),fracText({n:first.n+1,d:first.d}),fracText({n:first.n,d:first.d+1})],`برای مقایسه، ضرب‌متقاطع می‌کنیم: صورت کسر اول را در مخرج دوم و برعکس ضرب می‌کنیم. حاصل بزرگ‌تر نشان می‌دهد کدام کسر بزرگ‌تر است.`);
+ }
+ let d=rand(2,level==='hard'?12:8),n=rand(1,d-1),k=rand(2,level==='hard'?9:6),f=frac(n*k,d);
+ return makeQuestion(`حاصل ${faNum(n)}/${faNum(d)} × ${faNum(k)} چیست؟`,fracText(f),[fracText({n:n*k,d:d*k}),fracText({n:n+k,d:d}),fracText({n:n*k+1,d:d})],`عدد صحیح را در صورت ضرب می‌کنیم: ${faNum(n)} × ${faNum(k)} و مخرج همان ${faNum(d)} می‌ماند. در پایان کسر را ساده می‌کنیم.`);
+}
+function makePercentQuestion(level){
+ const kind=pick(['of','discount','increase','decimal','ratio','reverse']);
+ const max=level==='easy'?300:level==='medium'?700:1500;
+ const p=pick(level==='easy'?[10,20,25,50,75]:[5,10,12,15,20,25,30,35,40,45,50,60,65,70,75,80,90]);
+ if(kind==='of'){
+  const base=rand(4,Math.floor(max/20))*20,ans=base*p/100;
+  return makeQuestion(`${faNum(p)}٪ از ${faNum(base)} چند می‌شود؟`,faNum(ans),[faNum(base-ans),faNum(ans+p),faNum(base/p),faNum(ans+base/10)],`برای به‌دست‌آوردن درصد یک عدد، عدد را در ${faNum(p)} ضرب و بر ۱۰۰ تقسیم می‌کنیم.`);
+ }
+ if(kind==='discount'||kind==='increase'){
+  const base=rand(5,Math.floor(max/50))*5000,amount=base*p/100,ans=kind==='discount'?base-amount:base+amount;
+  return makeQuestion(`قیمت کالایی ${faNum(base)} تومان است. اگر ${faNum(p)}٪ ${kind==='discount'?'تخفیف بگیرد':'گران شود'}، قیمت جدید چقدر است؟`,`${faNum(ans)} تومان`,[`${faNum(base+amount)} تومان`,`${faNum(base-amount/2)} تومان`,`${faNum(amount)} تومان`],`ابتدا ${faNum(p)}٪ قیمت یعنی ${faNum(amount)} تومان را حساب می‌کنیم؛ سپس ${kind==='discount'?'از قیمت اولیه کم':'به قیمت اولیه اضافه'} می‌کنیم.`);
+ }
+ if(kind==='decimal'){
+  const decimal=(p/100).toFixed(2).replace(/0+$/,'').replace(/\.$/,'');
+  return makeQuestion(`عدد اعشاری ${faNum(decimal)} چند درصد است؟`,`${faNum(p)}٪`,[`${faNum(p/10)}٪`,`${faNum(p*10)}٪`,`${faNum(100-p)}٪`],`برای تبدیل عدد اعشاری به درصد، آن را در ۱۰۰ ضرب می‌کنیم.`);
+ }
+ if(kind==='ratio'){
+  const base=rand(5,Math.floor(max/20))*20,part=base*p/100;
+  return makeQuestion(`${faNum(part)} چند درصدِ ${faNum(base)} است؟`,`${faNum(p)}٪`,[`${faNum(100-p)}٪`,`${faNum(p/2)}٪`,`${faNum(Math.min(99,p+10))}٪`],`درصد برابر است با (قسمت ÷ کل) × ۱۰۰. یعنی (${faNum(part)} ÷ ${faNum(base)}) × ۱۰۰.`);
+ }
+ const base=rand(4,Math.floor(max/20))*20,part=base*p/100;
+ return makeQuestion(`${faNum(part)} برابر با ${faNum(p)}٪ یک عدد است. آن عدد چند است؟`,faNum(base),[faNum(part*100),faNum(base+part),faNum(base-part),faNum(Math.round(base/p))],`برای پیدا کردن کل، قسمت را بر درصد تقسیم می‌کنیم: ${faNum(part)} ÷ ${faNum(p/100)} = ${faNum(base)}.`);
+}
+let examState=null,examClock=null;
+function startQuiz(type){
+ const title=type==='fractions'?'🍕 آزمون دنیای کسرها':'💯 آزمون دنیای درصدها';
+ modal(`<div class="modal-head"><h2>${title}</h2><button class="close" onclick="closeModal()">×</button></div><div class="exam-hero"><h3>هر بار یک آزمون تازه!</h3><p>سؤال‌ها به‌صورت تصادفی ساخته می‌شوند؛ بنابراین با شروع دوباره، اعداد و تمرین‌ها تغییر می‌کنند. هر آزمون ۱۰ سؤال دارد.</p></div><h3>سطح آزمون را انتخاب کن</h3><div class="level-grid"><button class="level-card" onclick="runExam('${type}','easy')"><span class="level-icon">🌱</span><b>آسان</b><small>تمرین‌های پایه و عددهای ساده</small></button><button class="level-card" onclick="runExam('${type}','medium')"><span class="level-icon">⚡</span><b>متوسط</b><small>محاسبه و مقایسه بیشتر</small></button><button class="level-card" onclick="runExam('${type}','hard')"><span class="level-icon">🔥</span><b>پیشرفته</b><small>عددهای بزرگ‌تر و چالش بیشتر</small></button></div><p style="font-size:12px;color:#6b829d;margin-top:14px">نکته: جواب هر سؤال را انتخاب کن تا راه‌حلش را هم ببینی.</p>`);
+}
+function buildExam(type,level){let qs=[],seen=new Set(),make=type==='fractions'?makeFractionQuestion:makePercentQuestion;for(let i=0;i<120&&qs.length<10;i++){let q=make(level);if(!seen.has(q.text)){seen.add(q.text);qs.push(q)}}while(qs.length<10)qs.push(make(level));return qs}
+function runExam(type,level){
+ if(examClock)clearInterval(examClock);examState={type,level,questions:buildExam(type,level),index:0,right:0,answered:false,started:Date.now()};
+ examClock=setInterval(()=>{let el=$('examTime');if(el&&examState){let sec=Math.floor((Date.now()-examState.started)/1000);el.textContent=`${faNum(Math.floor(sec/60))}:${faNum(String(sec%60).padStart(2,'0'))}`}},1000);
+ renderExam();
+}
+function renderExam(){
+ const e=examState;if(!e)return;
+ if(e.index>=e.questions.length){if(examClock)clearInterval(examClock);examClock=null;let reward=e.right*12,earned=e.right*20;coins+=reward;score+=earned;save();let pct=e.right*10,medal=pct>=90?'🏆':pct>=70?'🥇':pct>=50?'🥈':'🌟';let message=pct>=90?'فوق‌العاده! استاد این مبحث شدی.':pct>=70?'آفرین! خیلی خوب پیش رفتی.':pct>=50?'خوب بود؛ با تمرین بیشتر عالی می‌شی.':'این فقط یک تمرین بود؛ دوباره امتحان کن و پیشرفتت را ببین.';let key=`mw3_best_${e.type}_${e.level}`,best=Math.max(Number(localStorage.getItem(key)||0),pct);localStorage.setItem(key,best);modal(`<div class="modal-head"><h2>نتیجه آزمون</h2><button class="close" onclick="closeModal()">×</button></div><div class="exam-result"><div class="result-medal">${medal}</div><h2>${faNum(e.right)} از ۱۰ پاسخ درست</h2><h1 style="font-size:42px;color:#2169b2;margin:5px">${faNum(pct)}٪</h1><p>${message}</p><div class="panel-note">🪙 ${faNum(reward)} سکه و ⭐ ${faNum(earned)} امتیاز گرفتی.<br>بهترین نتیجه این سطح: <b>${faNum(best)}٪</b></div><div class="action-row" style="justify-content:center"><button class="primary" onclick="runExam('${e.type}','${e.level}')">🔄 آزمون تازه</button><button class="secondary" onclick="closeModal()">بازگشت به جزیره</button></div></div>`);return}
+ const q=e.questions[e.index],title=e.type==='fractions'?'🍕 آزمون کسرها':'💯 آزمون درصدها',levels={easy:'آسان',medium:'متوسط',hard:'پیشرفته'};
+ modal(`<div class="modal-head"><h2>${title}</h2><button class="close" onclick="closeModal()">×</button></div><div class="exam-top"><span class="exam-chip">سؤال ${faNum(e.index+1)} از ۱۰</span><span class="exam-chip">درست: ${faNum(e.right)}</span><span class="exam-chip">⏱ <b id="examTime">۰۰:۰۰</b></span><span class="exam-chip">سطح ${levels[e.level]}</span></div><div class="progress"><i style="width:${e.index/10*100}%"></i></div><div class="exam-question">${q.text}</div><div>${q.options.map((a,n)=>`<button class="quiz-option" data-n="${n}">${['الف','ب','ج','د'][n]}) &nbsp; ${a}</button>`).join('')}</div><div id="qmsg" class="message"></div><div id="explain" class="explain-box" style="display:none"></div><div class="action-row" id="examActions" style="display:none"><button class="primary" onclick="nextExamQuestion()">سؤال بعدی ←</button></div>`);
+ document.querySelectorAll('.quiz-option').forEach(b=>b.onclick=()=>{if(e.answered)return;e.answered=true;let chosen=Number(b.dataset.n),ok=chosen===q.answer;if(ok){e.right++;b.classList.add('correct');$('qmsg').textContent='آفرین! پاسخ درست است 🌟'}else{b.classList.add('wrong');document.querySelectorAll('.quiz-option')[q.answer].classList.add('correct');$('qmsg').textContent='اشکالی ندارد؛ جواب درست مشخص شده است.'}document.querySelectorAll('.quiz-option').forEach(x=>x.disabled=true);$('explain').style.display='block';$('explain').innerHTML=`<b>روش حل:</b> ${q.explain}`;$('examActions').style.display='flex';});
+}
+function nextExamQuestion(){if(!examState||!examState.answered)return;examState.index++;examState.answered=false;renderExam()}
+window.startQuiz=startQuiz;window.runExam=runExam;window.nextExamQuestion=nextExamQuestion;
+// Sudoku engine
+let puzzle=[[0,0,3,0,2,0,6,0,0],[9,0,0,3,0,5,0,0,1],[0,0,1,8,0,6,4,0,0],[0,0,8,1,0,2,9,0,0],[7,0,0,0,0,0,0,0,8],[0,0,6,7,0,8,2,0,0],[0,0,2,6,0,9,5,0,0],[8,0,0,2,0,3,0,0,9],[0,0,5,0,1,0,3,0,0]];
+let solution=[[4,8,3,9,2,1,6,5,7],[9,6,7,3,4,5,8,2,1],[2,5,1,8,7,6,4,9,3],[5,4,8,1,3,2,9,7,6],[7,2,9,5,6,4,1,3,8],[1,3,6,7,9,8,2,4,5],[3,7,2,6,8,9,5,1,4],[8,1,4,2,5,3,7,6,9],[6,9,5,4,1,7,3,8,2]];
+let board=[],fixed=[],selected=-1,sudokuRewarded=localStorage.getItem('mw3_sudoku_rewarded')==='yes';
+function startSudoku(){board=puzzle.map(r=>r.slice());fixed=puzzle.flat().map(v=>v!==0);selected=-1;renderSudoku()}
+function renderSudoku(){
+ modal(`<div class="modal-head"><h2>🔢 چالش سودوکو</h2><button class="close" onclick="closeModal()">×</button></div><p style="margin:10px 0;color:#536e8d">جدول را کامل کن؛ هر ردیف، ستون و مربع ۳×۳ باید عددهای ۱ تا ۹ را بدون تکرار داشته باشد.</p><div class="sudoku-layout"><div><div class="board-wrap"><div class="board">${board.flat().map((v,i)=>{let peer=selected>=0&&(Math.floor(selected/9)===Math.floor(i/9)||selected%9===i%9||(Math.floor(Math.floor(selected/9)/3)===Math.floor(Math.floor(i/9)/3)&&Math.floor((selected%9)/3)===Math.floor((i%9)/3)));let same=selected>=0&&v&&v===board[Math.floor(selected/9)][selected%9];return `<button class="cell ${fixed[i]?'given':''} ${selected===i?'selected':''} ${peer?'peer':''}" onclick="selectCell(${i})">${v||''}</button>`}).join('')}</div></div><div class="num-pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button onclick="putNumber(${n})">${n}</button>`).join('')}<button onclick="putNumber(0)">⌫</button></div><div class="action-row"><button class="primary" onclick="checkSudoku()">بررسی جواب</button><button class="secondary" onclick="resetSudoku()">شروع دوباره</button></div><div class="message" id="smsg"></div></div><div><div class="panel-note"><b>🎁 جایزه حل کامل:</b><br>۱۰۰ سکه بازی + ۱۰۰ امتیاز</div><div class="panel-note"><b>روش بازی:</b><br>یک خانه خالی را انتخاب کن، سپس عدد موردنظرت را از صفحه عددها بزن. خانه‌های آبی روشن از قبل پر شده‌اند.</div><div class="panel-note"><b>راهنمایی:</b><br>دکمه راهنمایی یک خانه را با توضیح قانونش نشان می‌دهد؛ جواب کامل را لو نمی‌دهد.</div><button class="primary" style="width:100%" onclick="openHelp()">📘 آموزش حرفه‌ای سودوکو</button></div></div>`)
+}
+window.startSudoku=startSudoku;
+window.selectCell=i=>{if(fixed[i])return;selected=i;renderSudoku()};
+window.putNumber=n=>{if(selected<0){$('smsg').textContent='اول یک خانه خالی را انتخاب کن.';return}if(fixed[selected])return;board[Math.floor(selected/9)][selected%9]=n;renderSudoku()};
+window.resetSudoku=()=>{startSudoku()};
+window.checkSudoku=()=>{let filled=board.flat().every(Boolean),valid=board.every((r,i)=>r.every((v,j)=>v===solution[i][j]));if(filled&&valid){if(!sudokuRewarded){coins+=100;score+=100;sudokuRewarded=true;localStorage.setItem('mw3_sudoku_rewarded','yes');save()}$('smsg').textContent='بی‌نظیر! جدول را کامل و درست حل کردی؛ جایزه‌ات ثبت شد! 🏆'}else if(!filled)$('smsg').textContent='هنوز خانه خالی داری. تمام خانه‌ها را پر کن.';else $('smsg').textContent='بعضی عددها درست نیستند؛ قوانین ردیف، ستون و مربع ۳×۳ را بررسی کن.'};
+function validFor(r,c,n){for(let i=0;i<9;i++){if(board[r][i]===n||board[i][c]===n)return false}let br=Math.floor(r/3)*3,bc=Math.floor(c/3)*3;for(let i=br;i<br+3;i++)for(let j=bc;j<bc+3;j++)if(board[i][j]===n)return false;return true}
+window.sudokuHint=()=>{if(selected<0){$('smsg').textContent='یک خانه خالی انتخاب کن.';return}let r=Math.floor(selected/9),c=selected%9,possible=[];for(let n=1;n<=9;n++)if(validFor(r,c,n))possible.push(n);$('smsg').textContent=possible.length?`برای این خانه، با بررسی ردیف و ستون و مربع، فعلاً این گزینه‌ها ممکن‌اند: ${possible.join('، ')}`:'این خانه با اعداد فعلی تناقض دارد.'};
+function openHelp(){modal(`<div class="modal-head"><h2>🧠 راهنمای حرفه‌ای سودوکو</h2><button class="close" onclick="closeModal()">×</button></div><div class="tutorial"><p>سودوکو یک بازی منطق و دقت است. برای حل آن نیازی به جمع و ضرب نداری؛ فقط باید گزینه‌های ناممکن را حذف کنی تا جای درست عددها پیدا شود.</p><div class="tutorial-step"><b>۱. سه قانون طلایی</b><br>در هر ردیف ۹ خانه‌ای، هر عدد ۱ تا ۹ فقط یک بار می‌آید. همین قانون برای هر ستون و هر مربع ۳×۳ هم برقرار است.</div><div class="tutorial-step"><b>۲. خانه‌های کم‌گزینه را پیدا کن</b><br>از ردیف، ستون یا مربع ۳×۳ای شروع کن که خانه‌های خالی کمتری دارد. عددهای حاضر را بشمار و عددهای باقی‌مانده را مشخص کن.</div><div class="tutorial-step"><b>۳. حذف گزینه‌ها</b><br>یک خانه خالی را انتخاب کن. هر عددی که در ردیف، ستون یا مربع ۳×۳ آن وجود دارد حذف می‌شود. عددهای باقی‌مانده گزینه‌های ممکن هستند.</div><div class="tutorial-step"><b>۴. تک‌گزینه‌ای‌ها</b><br>اگر فقط یک گزینه باقی ماند، آن را وارد کن. سپس دوباره سه بخش مرتبط را بررسی کن؛ قرار گرفتن یک عدد، گزینه‌های اطرافش را کم می‌کند.</div><div class="tutorial-step"><b>۵. جایگاه یکتا برای یک عدد</b><br>گاهی در یک مربع ۳×۳، عدد ۷ مثلاً فقط در یک خانه جا می‌شود؛ حتی اگر آن خانه چند گزینه دیگر داشته باشد. پس عدد ۷ باید همان‌جا قرار بگیرد.</div><div class="tutorial-step"><b>۶. جفت‌های آشکار</b><br>اگر در یک ردیف دو خانه دقیقاً دو گزینه یکسان مثل ۲ و ۸ داشته باشند، آن دو عدد باید بین همان دو خانه تقسیم شوند؛ بنابراین از بقیه خانه‌های آن ردیف حذف می‌شوند.</div><div class="tutorial-step"><b>۷. اشتباه رایج</b><br>فقط به ردیف نگاه نکن! ممکن است عددی در ردیف تکراری نباشد، اما در ستون یا مربع ۳×۳ تکرار شود. هر سه قانون را با هم بررسی کن.</div><div class="tutorial-step"><b>۸. برنامه حل حرفه‌ای</b><br>تک‌گزینه‌ای‌ها ← جایگاه یکتا ← جفت‌ها ← بررسی دوباره ردیف‌ها و ستون‌ها. تا وقتی راه قطعی وجود دارد، حدس نزن.</div><div class="action-row"><button class="primary" onclick="startSudoku()">شروع تمرین سودوکو</button></div></div>`)}
+window.openHelp=openHelp;
+const clothes=[{name:'لباس پیش‌فرض',icon:'👕',price:0,color:0x397be5},{name:'هودی بنفش',icon:'🧥',price:40,color:0x8958d8},{name:'لباس نئون',icon:'🟢',price:65,color:0x31b78c},{name:'استایل آتشین',icon:'🔥',price:90,color:0xe45b3f},{name:'لباس فضایی',icon:'🦸',price:130,color:0x53657c},{name:'لباس طلایی',icon:'👑',price:180,color:0xd5a52d}];
+function openShop(){modal(`<div class="modal-head"><h2>🛍 فروشگاه استایل</h2><button class="close" onclick="closeModal()">×</button></div><p>موجودی تو: <b style="color:#bd851a">🪙 ${coins} سکه</b> &nbsp; | &nbsp; آیتم‌ها را با سکه‌های بازی بخر.</p><div class="shop-grid">${clothes.map((x,i)=>`<div class="shop-item"><div class="avatar">${x.icon}</div><strong>${x.name}</strong><small>${x.price===0?'رایگان':'🪙 '+x.price}</small><br><button ${owned.includes(i)?'':'onclick="buyItem('+i+')"'}>${owned.includes(i)?(equipped===i?'پوشیده شده':'خریداری شده'):'خرید'}</button>${owned.includes(i)&&equipped!==i?`<button onclick="wearItem(${i})">پوشیدن</button>`:''}</div>`).join('')}</div>`)}
+window.openShop=openShop;
+window.buyItem=i=>{if(coins<clothes[i].price){toast('سکه کافی نداری؛ سودوکو را حل کن و جایزه بگیر.');return}coins-=clothes[i].price;owned.push(i);localStorage.setItem('mw3_owned',JSON.stringify(owned));save();wearItem(i)};
+window.wearItem=i=>{equipped=i;localStorage.setItem('mw3_equipped',i);shirt.color.setHex(clothes[i].color);shirt.needsUpdate=true;toast('استایل جدیدت آماده شد!');openShop()};
+shirt.color.setHex(clothes[equipped]?.color||0x397be5);
+})();
+</script>
+</body>
+</html>
